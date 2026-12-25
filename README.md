@@ -108,9 +108,7 @@ MyApp.Client/                  # Angular Frontend
 └── angular.json               # Angular CLI configuration
 
 MyApp.ServiceModel/            # DTOs & API contracts
-├── *.cs                       # C# Request/Response DTOs
-├── api.d.ts                   # TypeScript data models Schema
-└── *.d.ts                     # TypeScript data models for okai code generation
+└── *.cs                       # C# Request/Response DTOs
 
 MyApp.ServiceInterface/        # Service implementations
 ├── Data/                      # EF Core DbContext and Identity models
@@ -236,71 +234,24 @@ npx add-in ef-postgres
 npx add-in db-identity
 ```
 
-## AutoQuery CRUD Dev Workflow
+## Adding Features with AI Agents
 
-For Rapid Development simple [TypeScript Data Models](https://docs.servicestack.net/autoquery/okai-models) can be used to generate C# AutoQuery APIs and DB Migrations.
+[AGENTS.md](AGENTS.md) and the skills in [.claude/skills](.claude/skills) teach AI Agents how to build features in this project, so you can describe what you want, e.g:
 
-### Cheat Sheet
+> Add a Products feature that Employees can manage, with a page to search and edit them
 
-### Create a new Table
+The [autoquery](.claude/skills/autoquery/SKILL.md) skill covers creating the C# data model, [AutoQuery CRUD](https://docs.servicestack.net/autoquery/crud) APIs and [DB Migrations](https://docs.servicestack.net/ormlite/db-migrations). It's also a good reference for writing them yourself.
 
-Create a new Table use `init <Table>`, e.g:
-
-```bash
-npx okai init Table
-```
-
-This will generate an empty `MyApp.ServiceModel/<Table>.d.ts` file along with stub AutoQuery APIs and DB Migration implementations. 
-
-### Use AI to generate the TypeScript Data Model
-
-Or to get you started quickly you can also use AI to generate the initial TypeScript Data Model with:
-
-```bash
-npx okai "Table to store Customer Stripe Subscriptions"
-```
-
-This launches a TUI that invokes ServiceStack's okai API to fire multiple concurrent requests to frontier cloud 
-and OSS models to generate the TypeScript Data Models required to implement this feature. 
-You'll be able to browse and choose which of the AI Models you prefer which you can accept by pressing `a` 
-to `(a) accept`. These are the data models [Claude Sonnet 4.5 generated](https://servicestack.net/text-to-blazor?id=1764337230546) for this prompt.
-
-#### Regenerate AutoQuery APIs and DB Migrations
-
-After modifying the `Table.d.ts` TypeScript Data Model to include the desired fields, re-run the `okai` tool to re-generate the AutoQuery APIs and DB Migrations:
-
-```bash
-npx okai Table.d.ts
-```
-
-> Command can be run anywhere within your Solution
-
-After you're happy with your Data Model you can run DB Migrations to run the DB Migration and create your RDBMS Table:
+After reviewing the changes, run any new migrations from the `MyApp` folder with:
 
 ```bash
 npm run migrate
 ```
 
-#### Making changes after first migration
-
-If you want to make further changes to your Data Model, you can re-run the `okai` tool to update the AutoQuery APIs and DB Migrations, then run the `rerun:last` npm script to drop and re-run the last migration:
-
-```bash
-npm run rerun:last
-```
-
-#### Removing a Data Model and all generated code
-
-If you changed your mind and want to get rid of the RDBMS Table you can revert the last migration:
+If you want to change a migration that only you've run, revert it first, which also deletes the data in its tables:
 
 ```bash
 npm run revert:last
-```
-
-Which will drop the table and then you can get rid of the AutoQuery APIs, DB Migrations and TypeScript Data model with:
-
-```bash
-npx okai rm Transaction.d.ts
 ```
 
 ## Deployment
@@ -353,20 +304,20 @@ These are inferred from the GitHub Action context and don't need to be configure
 - **GitHub Container Registry** integration
 - **Volume persistence** for App_Data including any SQLite database
 
-## AI-Assisted Development with CLAUDE.md
+## AI-Assisted Development with AGENTS.md
 
 As part of our objectives of improving developer experience and embracing modern AI-assisted development workflows - all new .NET SPA templates include a comprehensive `AGENTS.md` file designed to optimize AI-assisted development workflows.
 
-### What is CLAUDE.md?
+### What is AGENTS.md?
 
-`CLAUDE.md` and [AGENTS.md](https://agents.md) onboards Claude (and other AI assistants) to your codebase by using a structured documentation file that provides it with complete context about your project's architecture, conventions, and technology choices. This enables more accurate code generation, better suggestions, and faster problem-solving.
+[AGENTS.md](https://agents.md) onboards AI assistants to your codebase by using a structured documentation file that provides it with complete context about your project's architecture, conventions, and technology choices. This enables more accurate code generation, better suggestions, and faster problem-solving.
 
 ### What's Included
 
 Each template's `AGENTS.md` contains:
 
 - **Project Architecture Overview** - Technology stack, design patterns, and key architectural decisions
-- **Project Structure** - Gives Claude a map of the codebase
+- **Project Structure** - Gives AI assistants a map of the codebase
 - **ServiceStack Conventions** - DTO patterns, Service implementation, AutoQuery, Authentication, and Validation
 - **API Integration** - TypeScript DTO generation, API client usage, component patterns, and form handling
 - **Database Patterns** - OrmLite setup, migrations, and data access patterns
@@ -375,7 +326,7 @@ Each template's `AGENTS.md` contains:
 
 ### Extending with Project-Specific Details
 
-The existing `CLAUDE.md` serves as a solid foundation, but for best results, you should extend it with project-specific details like the purpose of the project, key parts and features of the project and any unique conventions you've adopted.
+The existing `AGENTS.md` serves as a solid foundation, but for best results, you should extend it with project-specific details like the purpose of the project, key parts and features of the project and any unique conventions you've adopted.
 
 ### Benefits
 
@@ -387,7 +338,7 @@ The existing `CLAUDE.md` serves as a solid foundation, but for best results, you
 
 ### How to Use
 
-Claude Code and most AI Assistants already support automatically referencing `CLAUDE.md` and `AGENTS.md` files, for others you can just include it in your prompt context when asking for help, e.g:
+Claude Code and most AI Assistants already support automatically referencing `AGENTS.md` files, for others you can just include it in your prompt context when asking for help, e.g:
 
 > Using my project's AGENTS.md, can you help me add a new AutoQuery API for managing Products?
 

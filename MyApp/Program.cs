@@ -16,7 +16,12 @@ services.AddAuthentication(options =>
         options.DefaultScheme = IdentityConstants.ApplicationScheme;
         options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
     })
-    .AddIdentityCookies();
+    .AddIdentityCookies(options => options.ApplicationCookie!.Configure(cookie =>
+    {
+        cookie.DisableRedirectsForApis(); // Return 401 and 403 for APIs
+        cookie.LoginPath = "/Identity/Account/Login";
+        cookie.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    }));
 services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo("App_Data"));
 
