@@ -90,9 +90,37 @@ public class BookingServices(ILogger<BookingServices> log) : Service
 - Return `object` or `Task<object>`
 - `Db` returns every row. Exclude soft deleted rows with `DeletedDate == null` when the table derives from `AuditBase`
 - Use `Db` for OrmLite, `Request` for the current request and `await GetSessionAsync()` for the signed in user. Inject anything else in the primary constructor
-- Call other APIs with `Gateway`, e.g. `await Gateway.SendAsync(new QueryBookings())`. It runs their validation, but **not their auth attributes**, so the calling API needs its own
+- Call other APIs with `Gateway`, as described in [Internal APIs](#internal-apis)
 - Send emails and do slow or scheduled work in a background job. See the `servicestack-jobs` skill
 - Throw `HttpError.NotFound()`, `HttpError.Forbidden()`, `HttpError.Conflict()` or `ArgumentException` for errors. Don't catch exceptions to populate `ResponseStatus`
+
+### Internal APIs
+
+Calls made with `Gateway` are internal, so they run the API's validation but not its auth attributes. Check access in the API, page or action that receives the request, then pass what the internal API needs as properties. Get the user's id from the authenticated session, never from the request:
+
+```csharp
+public class NoteServices : Service
+{
+    public async Task<object> Post(AddNote request)
+    {
+        var userId = (await GetSessionAsync()).UserAuthId;
+        return await Gateway.SendAsync(new CreateUserNote { UserAuthId = userId, Title = request.Title });
+    }
+}
+```
+
+An API that trusts a property like `UserAuthId` shouldn't also be callable over HTTP. Limit it to internal calls:
+
+```csharp
+[Restrict(RequestAttributes.InProcess)]
+public class CreateUserNote : IPost, IReturn<IdResponse>
+{
+    public string UserAuthId { get; set; } = "";
+    public string Title { get; set; } = "";
+}
+```
+
+HTTP requests to it return a 403, and it's left out of generated DTOs. The restriction isn't enforced in `TestApp`, as its requests don't have an IP address, so use `curl` to check it.
 
 ## 4. Update generated DTOs
 
@@ -100,7 +128,7 @@ If the UI uses generated TypeScript or JavaScript DTOs, update them as described
 
 ## 5. Verify
 
-Restart the App, then call the API. `AGENTS.md` lists the URL and the users created in development. This example uses the Bookings APIs, which not every project has:
+Restart the App, as hot reload doesn't add new APIs, then call it. `AGENTS.md` describes how to run it, and lists the URL and the users created in development. This example uses the Bookings APIs, which not every project has:
 
 ```bash
 B=https://localhost:5001; J=$(mktemp)

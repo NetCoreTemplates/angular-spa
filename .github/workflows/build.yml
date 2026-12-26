@@ -5,6 +5,11 @@ on:
   push:
     branches:
       - '**'        # matches every branch
+    # Don't build or deploy when only guidance for developers and AI Agents changes
+    paths-ignore:
+      - '.claude/**'
+      - 'AGENTS.md'
+      - 'README.md'
 
 jobs:
   build:
